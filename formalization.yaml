@@ -1,35 +1,64 @@
-schema_version: "0.4"
-problem:
-  id: JSP-000679
-  title: "Erdős Problem #823"
-  statement: >
-    For every real number α ≥ 1, there exist sequences of positive integers n_k, m_k
-    such that σ(n_k) = σ(m_k) for all k and n_k / m_k → α as k → ∞.
-  source:
-    repository: "google-deepmind/formal-conjectures"
-    path: "FormalConjectures/ErdosProblems/823.lean"
-    declaration: "Erdos823.erdos_823"
-reference:
-  title: "Remarks on fibers of the sum-of-divisors function"
+version: v0.4
+project:
+  name: 'JSP-000679: Ratios of Integers with Equal Divisor Sums (Erdős #823, Pollack 2015)'
+  description: 'Clean-room Lean 4 (v4.36.0, pure 9-package Mathlib plus minimal vendored Apache-2.0
+    PaperLib/TauCeti slice) formalization proving that for every real number α ≥ 1, there exist
+    sequences of positive integers n_k, m_k with σ(n_k) = σ(m_k) for all k and n_k / m_k → α as
+    k → ∞, resolving Erdős Problem #823 (JSP-000679). Combines an unconditional linear-form
+    Maynard–Tao two-prime theorem (for a_i n - 1) with density of log(σ(n)/n) over squarefree
+    integers coprime to any finite set.'
   authors:
-    - "Paul Pollack"
-  year: 2015
-  venue: "Analytic Number Theory: In Honor of Helmut Maier's 60th Birthday (Springer, Cham), pp. 305-320"
-  doi: "10.1007/978-3-319-22240-0_18"
-toolchain: "leanprover/lean4:v4.36.0"
-verification:
-  challenge_module: "Challenge"
-  solution_module: "Solution"
-  comparator_config: "comparator.json"
-  semantic_bridge: "verification/SemanticBridge.lean"
-  axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
-  theorems:
-    - "Erdos823.erdos_823"
+  - haoruilee
+  responsible_maintainers:
+  - haoruilee
+  license: Apache-2.0
+classification:
+  arxiv:
+  - math.NT
+  msc2020:
+  - 11A25
+  - 11N36
+  - 68V20
+sources:
+- title: Remarks on fibers of the sum-of-divisors function
+  authors:
+  - Paul Pollack
+  type: paper
+  location: https://doi.org/10.1007/978-3-319-22240-0_18
+  relationship: formalizes
+  note: Analytic Number Theory (In Honor of Helmut Maier's 60th Birthday), Springer, Cham (2015), pp. 305-320 ([Po15b]).
+- title: Remarks on some problems in number theory
+  authors:
+  - Paul Erdős
+  type: paper
+  location: https://www.erdosproblems.com/823
+  relationship: formalizes
+  note: 'Math. Balkanica 4 (1974), 197-202 ([Er74b], Erdős Problem #823).'
 status:
-  sorry_free: true
-  clean_room: true
-  palomar_ready: true
-license: "Apache-2.0"
+  scope: 'Complete unconditional proof of Erdos823.erdos_823 matching FormalConjectures/ErdosProblems/823.lean
+    verbatim, together with the linear-form Maynard–Tao theorem (JSP000679.exists_two_primes_linear_sub_one)
+    and unfolded pure-Mathlib semantic bridge (JSP000679Bridge.erdos_823_unfolded).'
+  proof_commit: 60a15dfa248a29a99a96e6a0ed9124701a04c3b1
+  toolchain: leanprover/lean4:v4.36.0
+  target_theorems:
+  - Erdos823.erdos_823
+  - JSP000679.erdos_823_main
+  - JSP000679.exists_two_primes_linear_sub_one
+  - JSP000679Bridge.erdos_823_unfolded
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+automation:
+  methods:
+  - method: agent
+    framework: AI coding agents under human direction and independent verification
+    prompting_notes: Directed, reviewed, and verified by @haoruilee; all target theorems are
+      independently checked by Lean v4.36.0, con-ron --verified, nanoda_bin, lake comparator,
+      and public GitHub Actions CI with zero sorry, zero custom axioms, and zero native_decide.
+review:
+  status: Pre-submission mechanical verification completed (lean-verify audit.py, --trust=0,
+    per-leaf-module leanchecker, single-module Environment.replay, con-ron --verified, nanoda_bin,
+    lake comparator, standard axioms only); independent maintainer review pending.

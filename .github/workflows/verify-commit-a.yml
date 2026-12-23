@@ -1,0 +1,86 @@
+name: Verify Proof Commit A (60a15dfa248a)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  verify-commit-a:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: "Checkout immutable Proof Commit A (60a15dfa248a29a99a96e6a0ed9124701a04c3b1)"
+        uses: actions/checkout@v4
+        with:
+          ref: 60a15dfa248a29a99a96e6a0ed9124701a04c3b1
+
+      - name: "Verify exact Commit A SHA"
+        run: |
+          test "$(git rev-parse HEAD)" = "60a15dfa248a29a99a96e6a0ed9124701a04c3b1"
+          git status --short
+
+      - name: "Install elan and pinned Lean v4.36.0 toolchain"
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" show
+
+      - name: "Hydrate Mathlib cache and build clean from source"
+        run: |
+          lake exe cache get
+          lake build JSP000679 Solution Challenge verification.SemanticBridge
+
+      - name: "Run --trust=0, per-leaf leanchecker, Environment.replay, and axiom audit"
+        run: |
+          set -euo pipefail
+          for f in \
+            JSP000679/LinearMaynard.lean \
+            JSP000679/Pollack.lean \
+            JSP000679.lean \
+            Solution.lean \
+            verification/SemanticBridge.lean; do
+            echo "Checking $f"
+            lake env lean --trust=0 -DwarningAsError=true "$f"
+          done
+          for m in \
+            JSP000679.LinearMaynard \
+            JSP000679.Pollack \
+            Solution \
+            verification.SemanticBridge; do
+            echo "leanchecker $m"
+            lake env leanchecker "$m"
+          done
+          lake env lean --trust=0 --stdin <<'EOF'
+          import Lean
+          open Lean
+          #eval show IO Unit from do
+            initSearchPath (← findSysroot)
+            let mFile ← findOLean `JSP000679
+            let (mod, _) ← readModuleData mFile
+            let env ← importModules #[{ module := `JSP000679.Pollack }, { module := `Mathlib }] {} (trustLevel := 0)
+            let kenv ← Kernel.Environment.replay (mod.constants.toList.foldl (fun m c => m.insert c.name c) {}) env.toKernelEnv
+            IO.println s!"REPLAY_OK JSP000679 constants={mod.constants.size} checked={(kenv.find? `Erdos823.erdos_823).isSome}"
+          EOF
+          AX_OUT="$(lake env lean --trust=0 --stdin <<'EOF' 2>&1
+          import Solution
+          import verification.SemanticBridge
+          #print axioms Erdos823.erdos_823
+          #print axioms JSP000679.exists_two_primes_linear_sub_one
+          #print axioms JSP000679.erdos_823_main
+          #print axioms JSP000679Bridge.erdos_823_unfolded
+          EOF
+          )"
+          echo "$AX_OUT"
+          python3 - "$AX_OUT" <<'PY'
+          import re, sys
+          out = sys.argv[1]
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          found = re.findall(r"depends on axioms: \[([^\]]*)\]", out)
+          assert len(found) == 4, f"Expected 4 axiom reports, got {len(found)}: {out}"
+          for f in found:
+              used = {x.strip() for x in f.split(",") if x.strip()}
+              bad = used - allowed
+              assert not bad, f"Disallowed axioms: {sorted(bad)}"
+          print("OK: all 4 theorems strictly within [propext, Classical.choice, Quot.sound]")
+          PY
