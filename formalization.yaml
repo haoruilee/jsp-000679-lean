@@ -1,0 +1,35 @@
+schema_version: "0.4"
+problem:
+  id: JSP-000679
+  title: "Erdős Problem #823"
+  statement: >
+    For every real number α ≥ 1, there exist sequences of positive integers n_k, m_k
+    such that σ(n_k) = σ(m_k) for all k and n_k / m_k → α as k → ∞.
+  source:
+    repository: "google-deepmind/formal-conjectures"
+    path: "FormalConjectures/ErdosProblems/823.lean"
+    declaration: "Erdos823.erdos_823"
+reference:
+  title: "Remarks on fibers of the sum-of-divisors function"
+  authors:
+    - "Paul Pollack"
+  year: 2015
+  venue: "Analytic Number Theory: In Honor of Helmut Maier's 60th Birthday (Springer, Cham), pp. 305-320"
+  doi: "10.1007/978-3-319-22240-0_18"
+toolchain: "leanprover/lean4:v4.36.0"
+verification:
+  challenge_module: "Challenge"
+  solution_module: "Solution"
+  comparator_config: "comparator.json"
+  semantic_bridge: "verification/SemanticBridge.lean"
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  theorems:
+    - "Erdos823.erdos_823"
+status:
+  sorry_free: true
+  clean_room: true
+  palomar_ready: true
+license: "Apache-2.0"
